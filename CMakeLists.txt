@@ -137,3 +137,25 @@ endforeach()
 add_executable(library_observer_client app/observer_client_main.c)
 target_compile_options(library_observer_client PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(library_observer_client PRIVATE library_tcp_network)
+
+add_library(library_udp_model STATIC
+    src/book.c src/reader.c src/request.c src/simulation.c
+    src/config.c src/main_utils.c src/logger.c src/statistics.c
+)
+target_include_directories(library_udp_model PUBLIC include)
+target_compile_definitions(library_udp_model PUBLIC LIBRARY_TCP)
+target_compile_options(library_udp_model PRIVATE -Wall -Wextra -Wpedantic)
+
+add_library(library_udp_network STATIC src/udp_network.c src/udp_protocol.c)
+target_include_directories(library_udp_network PUBLIC include)
+target_compile_options(library_udp_network PRIVATE -Wall -Wextra -Wpedantic)
+
+add_executable(library_udp_server app/udp_server_main.c src/udp_server.c)
+target_compile_options(library_udp_server PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(library_udp_server PRIVATE library_udp_network library_udp_model)
+
+foreach(role reader librarian observer)
+    add_executable(library_udp_${role}_client app/udp_${role}_client_main.c src/udp_client.c src/reader.c)
+    target_compile_options(library_udp_${role}_client PRIVATE -Wall -Wextra -Wpedantic)
+    target_link_libraries(library_udp_${role}_client PRIVATE library_udp_network)
+endforeach()
